@@ -37,7 +37,7 @@ for _omz_file in $plugins; do
   [[ -r "$ZSH_CUSTOM/plugins/$_omz_file/$_omz_file.plugin.zsh" ]] && source "$ZSH_CUSTOM/plugins/$_omz_file/$_omz_file.plugin.zsh"
 done
 for _omz_file in "$ZSH_CUSTOM"/*.zsh(N); do source "$_omz_file"; done
-unset _omz_file
+unset _omz_file _style
 [[ -z "$LS_COLORS" ]] || zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 # Runtime & tool activation (mise owns runtimes, JAVA_HOME, npm/pypi/go CLIs).
@@ -90,7 +90,58 @@ alias fsize='du -hs'
 alias lg='lazygit'
 alias htop="sudo /Applications/NeoHtop.app/Contents/MacOS/NeoHtop"
 alias export_gcs_creds='export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/gcloud/application_default_credentials.json"'
-alias update_agent_tools='browse update && cua-driver update --apply && cua-driver skills update'
+alias update-pstack='mise upgrade npm:open-pstack && open-pstack --only agy,opencode && claude plugin marketplace update pstack-claude && claude plugin update pstack@pstack-claude && pi update git:github.com/michael-denyer/pstack-claude'
+
+# Update every agent CLI, global skill, and Claude Code / agy plugin.
+# A failed step does not stop the rest; failures are listed at the end.
+_update_step() {
+  print -r -- $'\n'"==> $*"
+  "$@" || failed+=("$*")
+}
+function update-agent-tools {
+  emulate -L zsh
+  local -a failed
+  local id name dir
+  local claude_third_party='.[] | select(.id | test("@(builtin|skills-dir)$") | not)'
+  local agy_plugins=~/.gemini/config/plugins
+
+  _update_step browse update
+  _update_step cua-driver update --apply
+  _update_step cua-driver skills update
+  _update_step plannotator update
+  _update_step npx -y skills@latest update -g
+
+  # Claude Code: refresh every marketplace, then update each installed plugin.
+  _update_step claude plugin marketplace update
+  for id in ${(f)"$(claude plugin list --json | jq -r "$claude_third_party | .id")"}; do
+    _update_step claude plugin update $id
+  done
+
+  # agy: reinstall marketplace plugins, which fetches their latest version.
+  for id in ${(f)"$(jq -r '.plugins // {} | to_entries[] | select(.value.installedFrom.marketplace) | "\(.key)@\(.value.installedFrom.marketplace)"' ~/.gemini/config/config.json)"}; do
+    _update_step agy plugin install $id
+  done
+  # agy: pull plugins that were cloned with git.
+  for dir in $agy_plugins/*/.git(N:h); do
+    _update_step git -C $dir pull --ff-only
+  done
+  # agy: re-import plugins copied from Claude Code, from Claude's updated copy.
+  # pstack is skipped because update-pstack installs it with open-pstack.
+  for name dir in ${(f)"$(claude plugin list --json | jq -r "$claude_third_party | select(.installPath) | (.id | split(\"@\")[0]), .installPath")"}; do
+    if [[ $name != pstack && -d $agy_plugins/$name && ! -d $agy_plugins/$name/.git ]]; then
+      _update_step agy plugin import $dir
+    fi
+  done
+
+  print -r -- $'\n==> update-pstack'
+  update-pstack || failed+=(update-pstack)
+
+  if (( $#failed )); then
+    print -rl -- '' 'Failed:' "  "${^failed}
+    return 1
+  fi
+  print -r -- $'\nAll agent tools updated. Restart Claude Code and agy to load new plugins.'
+}
 
 # Run pi on global Node so per-project mise Node versions don't break pi's launcher.
 pi() {
@@ -105,14 +156,18 @@ pi() {
 
 # Route Antigravity CLI and desktop apps to the Vertex ADC service account without overriding other GCP tools.
 # AGY_GCP_CREDENTIALS and AGY_GCP_PROJECT come from ~/.zshrc.secrets.
-agy() {
-  AGY_ADC_AUTH=true \
-  GOOGLE_APPLICATION_CREDENTIALS="$AGY_GCP_CREDENTIALS" \
-  GOOGLE_CLOUD_PROJECT="$AGY_GCP_PROJECT" \
-  GOOGLE_CLOUD_QUOTA_PROJECT="$AGY_GCP_PROJECT" \
-  GOOGLE_CLOUD_LOCATION="global" \
-    command agy "$@"
+_agy_vertex_env() {
+  env AGY_ADC_AUTH=true \
+    GOOGLE_APPLICATION_CREDENTIALS="$AGY_GCP_CREDENTIALS" \
+    GOOGLE_CLOUD_PROJECT="$AGY_GCP_PROJECT" \
+    GOOGLE_CLOUD_QUOTA_PROJECT="$AGY_GCP_PROJECT" \
+    GOOGLE_CLOUD_LOCATION="global" \
+    "$@"
 }
+agy() { _agy_vertex_env agy "$@"; }
+# A terminal-launched IDE skips shell-env resolution, so the guard below never runs for it.
+agy-ide() { _agy_vertex_env agy-ide "$@"; }
+antigravity-ide() { _agy_vertex_env antigravity-ide "$@"; }
 
 if [[ -n "${ANTIGRAVITY_RESOLVING_ENVIRONMENT:-}" ]] || \
    ([[ -n "${VSCODE_RESOLVING_ENVIRONMENT:-}" ]] && [[ "$(ps -o comm= -p $PPID 2>/dev/null)" == *Antigravity* ]]); then
@@ -126,3 +181,11 @@ fi
 
 # Added by Antigravity CLI installer
 export PATH="/Users/rustancorpuz/.local/bin:$PATH"
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+
+# Cua Spaces CLI. The VM helpers `vmcheck` and `vmstop` live in ~/.zshrc.secrets.
+alias cua='"/Applications/Cua Spaces.app/Contents/MacOS/cua"'
+
+# Cloud devbox VMs: `devbox` shows them, `devbox pause|stop|resume [name]`.
+alias devbox=~/code/devbox/devbox.sh

@@ -31,7 +31,7 @@ Managed with three standard tools:
 ~ (live machine — real files, no symlinks)
 ├── ~/.zshrc, ~/.Brewfile, ~/.config/mise/config.toml, ...
 ├── ~/.zshenv.secrets                     # EXA_API_KEY (local only, never committed)
-└── ~/.zshrc.secrets                      # AWS + Gemini keys, Antigravity GCP project (local only, never committed)
+└── ~/.zshrc.secrets                      # AWS + Gemini keys, Antigravity GCP project, private VM helpers (local only, never committed)
 ```
 
 ### How sync works
@@ -69,8 +69,8 @@ Open Terminal (login interactive zsh)
     ├── mise activate zsh            # activates python/node/bun/go/java, JAVA_HOME, CLIs
     ├── cached init: fzf, starship, direnv, bun completions
     ├── gcloud path.zsh.inc
-    ├── aliases + pi() wrapper
-    ├── sources ~/.zshrc.secrets     # AWS + Gemini keys, AGY_GCP_* values
+    ├── aliases + pi() wrapper + update-agent-tools()
+    ├── sources ~/.zshrc.secrets     # AWS + Gemini keys, AGY_GCP_* values, vmcheck/vmstop
     └── agy() wrapper + Antigravity env  # Vertex service account for Antigravity only
 ```
 
@@ -125,5 +125,5 @@ chezmoi update
    - Zed: `curl -fsSL https://zed.dev/install.sh | sh`
 5. Recreate local secret files (never committed):
    - `~/.zshenv.secrets` (mode 600): `export EXA_API_KEY=...`
-   - `~/.zshrc.secrets` (mode 600): `export AWS_ACCESS_KEY_ID=...`, `AWS_SECRET_ACCESS_KEY`, `GEMINI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, plus `AGY_GCP_CREDENTIALS=<path to service-account json>` and `AGY_GCP_PROJECT=<project id>` for `agy`
+   - `~/.zshrc.secrets` (mode 600): `export AWS_ACCESS_KEY_ID=...`, `AWS_SECRET_ACCESS_KEY`, `GEMINI_API_KEY`, `GOOGLE_GENERATIVE_AI_API_KEY`, plus `AGY_GCP_CREDENTIALS=<path to service-account json>` and `AGY_GCP_PROJECT=<project id>` for `agy`, and the `vmcheck` / `vmstop` VM helpers (they name private repos, so they stay out of this repo; bash sources this file too, so keep it valid in both shells)
 6. Open OrbStack and Karabiner-Elements once to finish permissions, then log out and back in.

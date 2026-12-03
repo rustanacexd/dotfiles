@@ -18,12 +18,11 @@ python = "3.14"
 "npm:neovim" = "latest"
 "npm:vercel" = "latest"
 
-"pypi:ccswap" = "latest"
-"pypi:claude-swap" = "latest"
 "pypi:langsmith-fetch" = "latest"
 "pypi:poetry" = "latest"
 "pypi:posting" = "latest"
 "pypi:pre-commit" = "latest"
+"npm:open-pstack" = { version = "latest", minimum_release_age = "0s" }  # pstack: always the newest release
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]

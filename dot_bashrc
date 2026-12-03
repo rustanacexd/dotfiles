@@ -8,7 +8,6 @@ export PATH="$HOME/.local/share/mise/shims:$HOME/.local/bin:$HOME/.opencode/bin:
 
 if [[ $- == *i* ]]; then
   command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
-  command -v wt >/dev/null 2>&1 && eval "$(command wt config shell init bash)"
   [[ -r "$HOME/.zshrc.secrets" ]] && source "$HOME/.zshrc.secrets"
   agy() {
     AGY_ADC_AUTH=true \
@@ -31,3 +30,5 @@ fi
 
 # Added by Antigravity CLI installer
 export PATH="/Users/rustancorpuz/.local/bin:$PATH"
+
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init bash)"; fi

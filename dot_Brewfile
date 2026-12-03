@@ -1,5 +1,4 @@
 tap "ampcode/tap"
-tap "anomalyco/tap"
 tap "bro3886/tap", "https://github.com/BRO3886/homebrew-tap"
 tap "buildpacks/tap"
 tap "cirruslabs/cli", trusted: true
@@ -13,7 +12,7 @@ tap "libsql/sqld"
 tap "nkzw-tech/tap", trusted: { casks: ["codiff"] }
 tap "openai/tools", trusted: true
 tap "openclaw/tap"
-tap "stablyai/orca"
+tap "raine/workmux"
 tap "teamookla/speedtest", trusted: true
 brew "shellcheck"
 brew "actionlint"
@@ -70,6 +69,7 @@ brew "poppler"
 brew "pyright"
 brew "python@3.12"
 brew "python@3.13"
+brew "qemu"
 brew "resvg"
 brew "ripgrep"
 brew "ruff"
@@ -85,10 +85,12 @@ brew "worktrunk"
 brew "yq"
 brew "yt-dlp"
 brew "zoxide"
+brew "ampcode/tap/ampcode", trusted: true
 brew "getsentry/tools/sentry-cli", trusted: true
 brew "hudochenkov/sshpass/sshpass", trusted: true
 brew "openai/tools/tart", trusted: true
 brew "openclaw/tap/crabbox", trusted: true
+brew "raine/workmux/workmux", trusted: true
 brew "teamookla/speedtest/speedtest"
 cask "beekeeper-studio"
 cask "font-monaspace"
