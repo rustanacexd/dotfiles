@@ -88,7 +88,6 @@ alias c='clear'
 alias x='exit'
 alias fsize='du -hs'
 alias lg='lazygit'
-alias htop="sudo /Applications/NeoHtop.app/Contents/MacOS/NeoHtop"
 alias export_gcs_creds='export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/gcloud/application_default_credentials.json"'
 alias update-pstack='mise upgrade npm:open-pstack && open-pstack --only agy,opencode && claude plugin marketplace update pstack-claude && claude plugin update pstack@pstack-claude && pi update git:github.com/michael-denyer/pstack-claude'
 
