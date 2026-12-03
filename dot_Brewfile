@@ -12,7 +12,6 @@ tap "libsql/sqld"
 tap "nkzw-tech/tap", trusted: { casks: ["codiff"] }
 tap "openai/tools", trusted: true
 tap "openclaw/tap"
-tap "raine/workmux"
 tap "teamookla/speedtest", trusted: true
 brew "shellcheck"
 brew "actionlint"
@@ -90,7 +89,6 @@ brew "getsentry/tools/sentry-cli", trusted: true
 brew "hudochenkov/sshpass/sshpass", trusted: true
 brew "openai/tools/tart", trusted: true
 brew "openclaw/tap/crabbox", trusted: true
-brew "raine/workmux/workmux", trusted: true
 brew "teamookla/speedtest/speedtest"
 cask "beekeeper-studio"
 cask "font-monaspace"
