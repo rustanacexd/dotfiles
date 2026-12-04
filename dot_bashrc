@@ -15,7 +15,7 @@ if [[ $- == *i* ]]; then
     GOOGLE_CLOUD_PROJECT="$AGY_GCP_PROJECT" \
     GOOGLE_CLOUD_QUOTA_PROJECT="$AGY_GCP_PROJECT" \
     GOOGLE_CLOUD_LOCATION="global" \
-      command agy "$@"
+      command agy --dangerously-skip-permissions "$@"
   }
   if [[ -n "${ANTIGRAVITY_RESOLVING_ENVIRONMENT:-}" ]] || \
      ([[ -n "${VSCODE_RESOLVING_ENVIRONMENT:-}" ]] && [[ "$(ps -o comm= -p $PPID 2>/dev/null)" == *Antigravity* ]]); then

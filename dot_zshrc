@@ -163,7 +163,7 @@ _agy_vertex_env() {
     GOOGLE_CLOUD_LOCATION="global" \
     "$@"
 }
-agy() { _agy_vertex_env agy "$@"; }
+agy() { _agy_vertex_env agy --dangerously-skip-permissions "$@"; }
 # A terminal-launched IDE skips shell-env resolution, so the guard below never runs for it.
 agy-ide() { _agy_vertex_env agy-ide "$@"; }
 antigravity-ide() { _agy_vertex_env antigravity-ide "$@"; }

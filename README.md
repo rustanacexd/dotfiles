@@ -71,7 +71,7 @@ Open Terminal (login interactive zsh)
     ├── gcloud path.zsh.inc
     ├── aliases + pi() wrapper + update-agent-tools()
     ├── sources ~/.zshrc.secrets     # AWS + Gemini keys, AGY_GCP_* values, vmcheck/vmstop
-    └── agy() wrapper + Antigravity env  # Vertex service account for Antigravity only
+    └── agy() wrapper + Antigravity env  # Vertex service account for Antigravity only; agy skips permission prompts
 ```
 
 At macOS login, `com.rustan.gui-env.plist` runs `~/.zshenv` + `mise env` so GUI apps (Zed, Raycast, Ghostty, etc.) get the same `PATH`, `JAVA_HOME`, and `EXA_API_KEY`.
