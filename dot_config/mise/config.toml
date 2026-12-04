@@ -23,6 +23,7 @@ python = "3.14"
 "pypi:posting" = "latest"
 "pypi:pre-commit" = "latest"
 "npm:open-pstack" = { version = "latest", minimum_release_age = "0s" }  # pstack: always the newest release
+"npm:sentry" = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["node"]
