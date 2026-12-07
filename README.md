@@ -69,7 +69,7 @@ Open Terminal (login interactive zsh)
     ├── mise activate zsh            # activates python/node/bun/go/java, JAVA_HOME, CLIs
     ├── cached init: fzf, starship, direnv, bun completions
     ├── gcloud path.zsh.inc
-    ├── aliases + pi() wrapper + update-agent-tools()
+    ├── aliases + update-agent-tools()
     ├── sources ~/.zshrc.secrets     # AWS + Gemini keys, AGY_GCP_* values, vmcheck/vmstop
     └── agy() wrapper + Antigravity env  # Vertex service account for Antigravity only; agy skips permission prompts
 ```

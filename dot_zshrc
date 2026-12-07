@@ -89,7 +89,7 @@ alias x='exit'
 alias fsize='du -hs'
 alias lg='lazygit'
 alias export_gcs_creds='export GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/gcloud/application_default_credentials.json"'
-alias update-pstack='mise upgrade npm:open-pstack && open-pstack --only agy,opencode && claude plugin marketplace update pstack-claude && claude plugin update pstack@pstack-claude && pi update git:github.com/michael-denyer/pstack-claude'
+alias update-pstack='mise upgrade npm:open-pstack && open-pstack --only agy,opencode && claude plugin marketplace update pstack-claude && claude plugin update pstack@pstack-claude'
 
 # Update every agent CLI, global skill, and Claude Code / agy plugin.
 # A failed step does not stop the rest; failures are listed at the end.
@@ -101,7 +101,7 @@ function update-agent-tools {
   emulate -L zsh
   local -a failed
   local id name dir
-  local claude_third_party='.[] | select(.id | test("@(builtin|skills-dir)$") | not)'
+  local claude_third_party='.[] | select(.id | test("@(builtin|skills-dir|synced)$") | not)'
   local agy_plugins=~/.gemini/config/plugins
 
   _update_step browse update
@@ -132,6 +132,11 @@ function update-agent-tools {
     fi
   done
 
+  _update_step cswap upgrade
+  _update_step ccswap upgrade
+  _update_step opencode upgrade
+  _update_step opencode plugin update
+
   print -r -- $'\n==> update-pstack'
   update-pstack || failed+=(update-pstack)
 
@@ -139,15 +144,7 @@ function update-agent-tools {
     print -rl -- '' 'Failed:' "  "${^failed}
     return 1
   fi
-  print -r -- $'\nAll agent tools updated. Restart Claude Code and agy to load new plugins.'
-}
-
-# Run pi on global Node so per-project mise Node versions don't break pi's launcher.
-pi() {
-  local node_bin pi_install="$HOME/.pi/agent/install"
-  node_bin=$(mise -C ~ which node) || return
-  PI_MANAGED_INSTALL_ROOT="$pi_install" \
-    "$node_bin" "$pi_install/releases/$(<"$pi_install/current-version")/node_modules/.bin/pi" "$@"
+  print -r -- $'\nAll agent tools updated. Restart Claude Code, agy and OpenCode to load new plugins.'
 }
 
 # Local secrets (unmanaged by chezmoi)

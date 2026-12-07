@@ -67,7 +67,6 @@ Commit messages use conventional prefixes (`chore:`, `feat(shell):`, `docs:`). C
 
 - **`brew bundle dump` warns "circular dependency: libtiff, webp".** A stale install receipt. Reinstall the package whose receipt lists the other one (`jq '.runtime_dependencies[].full_name' $(brew --cellar)/webp/*/INSTALL_RECEIPT.json`); in Nov 2026 that was `brew reinstall webp`. Don't run the warning's `uninstall --ignore-dependencies` steps.
 - **New Mac: install rustup before `chezmoi init --apply`.** The Brewfile has `cargo` entries; if no cargo exists, `brew bundle` silently installs Homebrew's `rust` formula and you end up with two toolchains.
-- **`pi` must run on mise's global Node.** The `pi()` wrapper in `dot_zshrc` does this so per-project Node versions don't break it. Keep it.
 
 ## Keep docs current
 
