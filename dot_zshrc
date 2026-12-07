@@ -99,46 +99,72 @@ _update_step() {
 }
 function update-agent-tools {
   emulate -L zsh
-  local -a failed
-  local id name dir
+  local -a failed titles pids logs mp_pids
+  local tmpdir id name dir m i rc
   local claude_third_party='.[] | select(.id | test("@(builtin|skills-dir|synced)$") | not)'
   local agy_plugins=~/.gemini/config/plugins
 
-  _update_step browse update
-  _update_step cua-driver update --apply
-  _update_step cua-driver skills update
-  _update_step plannotator update
-  _update_step npx -y skills@latest update -g
+  tmpdir=$(mktemp -d)
+  {
+  _run_bg() {
+    local title=$1 log="$tmpdir/$(( ${#pids} + 1 )).log"
+    shift
+    titles+=("$title")
+    logs+=("$log")
+    ( "$@" ) >"$log" 2>&1 </dev/null &
+    pids+=($!)
+  }
+  _drain_bg() {
+    for (( i = 1; i <= ${#pids}; i++ )); do
+      rc=0
+      wait ${pids[i]} || rc=$?
+      print -r -- $'\n'"==> ${titles[i]}"
+      cat "${logs[i]}"
+      (( rc == 0 )) || failed+=("${titles[i]}")
+    done
+    titles=() pids=() logs=()
+  }
 
-  # Claude Code: refresh every marketplace, then update each installed plugin.
-  _update_step claude plugin marketplace update
-  for id in ${(f)"$(claude plugin list --json | jq -r "$claude_third_party | .id")"}; do
-    _update_step claude plugin update $id
+  # Wave 1: independent toolchains in parallel.
+  _run_bg "browse update" browse update
+  _run_bg "cua-driver" zsh -c 'cua-driver update --apply && cua-driver skills update'
+  _run_bg "plannotator update" plannotator update
+  _run_bg "npx -y skills@latest update -g" npx -y skills@latest update -g
+  _run_bg "claude plugins" zsh -c '
+    set -o pipefail
+    ids=(${(f)"$(claude plugin list --json | jq -r ".[] | select(.id | test(\"@(builtin|skills-dir|synced)$\") | not) | .id")"})
+    (( $#ids )) || exit 0
+    mps=(${(fu)"$(print -rl -- $ids | awk -F@ "NF > 1 { print \$2 }")"})
+    mp_pids=()
+    rc=0
+    for m in $mps; do
+      claude plugin marketplace update $m &
+      mp_pids+=($!)
+    done
+    for p in $mp_pids; do wait $p || rc=1; done
+    for id in $ids; do claude plugin update $id || rc=1; done
+    exit $rc'
+  for dir in $agy_plugins/*/.git(N:h); do
+    _run_bg "git -C $dir pull --ff-only" git -C $dir pull --ff-only
   done
+  _run_bg "cswap & ccswap" zsh -c 'cswap upgrade && ccswap upgrade'
+  _run_bg "opencode" zsh -c 'opencode upgrade && opencode plugin update'
+  _run_bg "mise upgrade npm:open-pstack" mise upgrade npm:open-pstack
+  _drain_bg
 
-  # agy: reinstall marketplace plugins, which fetches their latest version.
+  # Wave 2: agy plugin installs/imports + open-pstack (share ~/.gemini/config/config.json).
   for id in ${(f)"$(jq -r '.plugins // {} | to_entries[] | select(.value.installedFrom.marketplace) | "\(.key)@\(.value.installedFrom.marketplace)"' ~/.gemini/config/config.json)"}; do
     _update_step agy plugin install $id
   done
-  # agy: pull plugins that were cloned with git.
-  for dir in $agy_plugins/*/.git(N:h); do
-    _update_step git -C $dir pull --ff-only
-  done
-  # agy: re-import plugins copied from Claude Code, from Claude's updated copy.
-  # pstack is skipped because update-pstack installs it with open-pstack.
   for name dir in ${(f)"$(claude plugin list --json | jq -r "$claude_third_party | select(.installPath) | (.id | split(\"@\")[0]), .installPath")"}; do
     if [[ $name != pstack && -d $agy_plugins/$name && ! -d $agy_plugins/$name/.git ]]; then
       _update_step agy plugin import $dir
     fi
   done
-
-  _update_step cswap upgrade
-  _update_step ccswap upgrade
-  _update_step opencode upgrade
-  _update_step opencode plugin update
-
-  print -r -- $'\n==> update-pstack'
-  update-pstack || failed+=(update-pstack)
+  _update_step open-pstack --only agy,opencode
+  } always {
+    rm -rf "$tmpdir"
+  }
 
   if (( $#failed )); then
     print -rl -- '' 'Failed:' "  "${^failed}
