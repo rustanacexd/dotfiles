@@ -8,6 +8,10 @@ export VISUAL="zed --wait"
 export PNPM_HOME="$HOME/Library/pnpm"
 export HYPERFRAMES_PYTHON="$HOME/.venvs/hyperframes-kokoro/bin/python"
 
+# Keep OpenCode from loading ~/.claude/skills or CLAUDE.md when running standalone.
+export OPENCODE_DISABLE_CLAUDE_CODE_SKILLS=1
+export OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1
+
 # Keep `brew bundle dump --global --force` focused on Homebrew + Cargo.
 export HOMEBREW_BUNDLE_FILE_GLOBAL="$HOME/.Brewfile"
 export HOMEBREW_BUNDLE_NO_DESCRIBE=1
