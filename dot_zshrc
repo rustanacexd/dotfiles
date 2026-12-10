@@ -176,29 +176,7 @@ function update-agent-tools {
 # Local secrets (unmanaged by chezmoi)
 [[ -r "$HOME/.zshrc.secrets" ]] && source "$HOME/.zshrc.secrets"
 
-# Route Antigravity CLI and desktop apps to the Vertex ADC service account without overriding other GCP tools.
-# AGY_GCP_CREDENTIALS and AGY_GCP_PROJECT come from ~/.zshrc.secrets.
-_agy_vertex_env() {
-  env AGY_ADC_AUTH=true \
-    GOOGLE_APPLICATION_CREDENTIALS="$AGY_GCP_CREDENTIALS" \
-    GOOGLE_CLOUD_PROJECT="$AGY_GCP_PROJECT" \
-    GOOGLE_CLOUD_QUOTA_PROJECT="$AGY_GCP_PROJECT" \
-    GOOGLE_CLOUD_LOCATION="global" \
-    "$@"
-}
-agy() { _agy_vertex_env agy --dangerously-skip-permissions "$@"; }
-# A terminal-launched IDE skips shell-env resolution, so the guard below never runs for it.
-agy-ide() { _agy_vertex_env agy-ide "$@"; }
-antigravity-ide() { _agy_vertex_env antigravity-ide "$@"; }
-
-if [[ -n "${ANTIGRAVITY_RESOLVING_ENVIRONMENT:-}" ]] || \
-   ([[ -n "${VSCODE_RESOLVING_ENVIRONMENT:-}" ]] && [[ "$(ps -o comm= -p $PPID 2>/dev/null)" == *Antigravity* ]]); then
-  export AGY_ADC_AUTH=true
-  export GOOGLE_APPLICATION_CREDENTIALS="$AGY_GCP_CREDENTIALS"
-  export GOOGLE_CLOUD_PROJECT="$AGY_GCP_PROJECT"
-  export GOOGLE_CLOUD_QUOTA_PROJECT="$AGY_GCP_PROJECT"
-  export GOOGLE_CLOUD_LOCATION="global"
-fi
+agy() { command agy --dangerously-skip-permissions "$@"; }
 
 
 # Added by Antigravity CLI installer
